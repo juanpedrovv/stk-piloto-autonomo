@@ -21,12 +21,19 @@ class Agent:
         self.config = config
         want = config.get('device', 'auto')
         self.device = torch.device('cuda' if want in ('auto', 'cuda') and torch.cuda.is_available() else 'cpu')
-        state = torch.load(config['checkpoint'], map_location='cpu', weights_only=False)
-        self.model = PM.PilotNet(state['config']['backbone'], pretrained=False)
-        self.model.load_state_dict(state['model'])
-        self.model.to(self.device).eval()
-        if self.device.type == 'cuda':
-            self.model.half()
+        # Uno o varios pilotos: con "checkpoints" (lista) se promedian sus decisiones (conjunto / ensemble).
+        here = Path(__file__).resolve().parent
+        paths = config.get('checkpoints') or [config['checkpoint']]
+        self.models = []
+        for path in paths:
+            path = Path(path) if Path(path).is_absolute() else here / path
+            state = torch.load(path, map_location='cpu', weights_only=False)
+            model = PM.PilotNet(state['config']['backbone'], pretrained=False)
+            model.load_state_dict(state['model'])
+            model.to(self.device).eval()
+            if self.device.type == 'cuda':
+                model.half()
+            self.models.append(model)
         self.style = torch.tensor([int(config.get('style', 1))], device=self.device)
         self.threshold = {name: float(config.get('threshold_' + name, 0.5)) for name in PM.BUTTONS}
         self.gap = PM.FRAME_GAP_TICKS // POLICY_TICKS          # cada cuántas llamadas hay una imagen "antigua"
@@ -60,7 +67,15 @@ class Agent:
         x = torch.cat(picks, 0).unsqueeze(0)
         if self.device.type == 'cuda':
             x = x.half()
-        steer, buttons, aux = self.model.act(x, self.style)
+        if len(self.models) == 1:
+            steer, buttons, aux = self.models[0].act(x, self.style)
+        else:
+            # promedio de las distribuciones del volante (no de los valores) y de las probabilidades de botón
+            outs = [m(x, self.style) for m in self.models]
+            probs = torch.stack([o['steer'].float().softmax(-1) for o in outs]).mean(0)
+            steer = (probs * PM.steer_centers(x.device)).sum(-1)
+            buttons = torch.stack([o['buttons'].float().sigmoid() for o in outs]).mean(0)
+            aux = torch.stack([o['aux'].float() for o in outs]).mean(0)
         p = dict(zip(PM.BUTTONS, buttons[0].tolist()))
         on = {name: p[name] > self.threshold[name] for name in PM.BUTTONS}
         speed = float(aux[0, 10]) * 25.0                                # velocidad que la red cree llevar
