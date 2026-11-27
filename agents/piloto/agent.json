@@ -1,0 +1,10 @@
+{
+  "name": "piloto",
+  "entry": "agent.py",
+  "class": "Agent",
+  "config": {
+    "checkpoint": "weights/model.pt",
+    "device": "auto",
+    "style": 1
+  }
+}

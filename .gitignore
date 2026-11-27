@@ -1,0 +1,21 @@
+# Credenciales: NUNCA al repositorio
+kaggle*.json
+*.env
+
+# Material del curso y libros (no son nuestros; cada uno los tiene)
+MarioKar/
+MarioKar.zip
+books/
+
+# Datos, salidas y entornos (pesan GB; se regeneran)
+data/
+runs/
+refs_d3/
+.venv/
+__pycache__/
+*.pyc
+agents/*/_eval_*.json
+
+# Pesos: solo se versiona el piloto elegido (agents/piloto/weights/model.pt)
+agents/*/weights/*
+!agents/piloto/weights/model.pt

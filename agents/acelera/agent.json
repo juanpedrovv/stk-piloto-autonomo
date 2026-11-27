@@ -1,0 +1,6 @@
+{
+  "name": "acelera",
+  "entry": "agent.py",
+  "class": "Agent",
+  "config": {}
+}
