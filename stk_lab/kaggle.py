@@ -3,8 +3,8 @@
 El código del proyecto viaja DENTRO del propio script del notebook (comprimido), así cada cambio
 se prueba sin tener que volver a subir datasets. Lo único fijo en Kaggle es el simulador (wheel).
 
-Cuentas:
-  1 = kaggle.json   (pruebas)        2 = kaggle2.json  (entrenamiento)
+Cuentas: por defecto 1 = kaggle.json y 2 = kaggle2.json; cada integrante puede definir las suyas en
+kaggle_accounts.json (ver docs/GUIA_ENTRENAR.md).
 
 Ejemplos (desde la raíz del proyecto, con el Python del sistema que tiene el CLI `kaggle`):
   python -m stk_lab.kaggle push --account 1 --name stk-test --cmd "{PY} -m stk_lab.record_bots --out /kaggle/working/bots --tracks lighthouse --seeds 1"
@@ -29,6 +29,11 @@ ACCOUNTS = {
     1: {'file': 'kaggle.json', 'wheel_dataset': 'juanpedrovv/stk-agent-kit'},
     2: {'file': 'kaggle2.json', 'wheel_dataset': 'juanpedrovasquez/stk-sim-wheel'},
 }
+# Cada integrante puede declarar sus propias cuentas en kaggle_accounts.json (no se sube a git), p. ej.:
+#   {"1": {"file": "kaggle.json", "wheel_dataset": "miusuario/stk-sim-wheel"}}
+_LOCAL = ROOT / 'kaggle_accounts.json'
+if _LOCAL.is_file():
+    ACCOUNTS = {int(k): v for k, v in json.loads(_LOCAL.read_text(encoding='utf-8')).items()}
 PAYLOAD_GLOBS = ('MarioKar/src/stk_agent/*.py', 'MarioKar/pyproject.toml', 'MarioKar/README.md',
                  'MarioKar/configs/*', 'stk_lab/*.py', 'stk_lab/*.json', 'agents/*/*.py', 'agents/*/*.json', 'refs/*.json', 'refs/geo/*.npz')
 
@@ -160,7 +165,7 @@ def main(argv=None):
     sub = p.add_subparsers(dest='command', required=True)
     for name in ('push', 'status', 'logs', 'output', 'delete'):
         c = sub.add_parser(name)
-        c.add_argument('--account', type=int, choices=(1, 2), required=True)
+        c.add_argument('--account', type=int, required=True, help='número de cuenta (ver ACCOUNTS / kaggle_accounts.json)')
         c.add_argument('--name', required=True)
         if name == 'push':
             c.add_argument('--cmd', action='append', required=True,

@@ -3,6 +3,9 @@
 Proyecto del curso de Deep Learning: un agente que conduce un kart en SuperTuxKart **viendo solo la
 imagen del juego** y compite contra los agentes de los otros grupos (lunes 30 de noviembre, 17:00).
 
+> **¿Quieres probar o entrenar tu propia versión?** Lee [`docs/GUIA_ENTRENAR.md`](docs/GUIA_ENTRENAR.md).
+> Los pilotos entrenados están en el release `modelos-2026-11-27`.
+
 ## El reto
 
 - Entrada: imagen RGB 640×360 con el HUD, 30 veces por segundo. Salida: volante, acelerar, frenar,
@@ -41,7 +44,8 @@ imagen del juego** y compite contra los agentes de los otros grupos (lunes 30 de
 |---|---|---|---|---|
 | Copiando a los bots | 8 | 0 % | 0 % | 33 % |
 | Instructor + DAgger (noche del 25) | 4,9 | 30 % | 45 % | 95 % |
-| **Actual (`agents/piloto/weights/model.pt`)** | **4,1** | **25 %** | **40 %** | **100 %** |
+| Afinado sin esquivar karts | 4,1 | 25 % | 40 % | 100 % |
+| **Actual: DAgger ronda 4 (`agents/piloto/weights/model.pt`)** | **4,0** | **38 %** | **50 %** | **100 %** |
 | Instructor (techo; usa el mapa interno) | ~3,1 | ~50 % | ~65 % | 95 % |
 
 ## El modelo (`agents/piloto/pilot_model.py`)
