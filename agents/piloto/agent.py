@@ -11,7 +11,10 @@ import torch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import pilot_model as PM  # noqa: E402
-from stk_agent import Action  # noqa: E402
+try:
+    from stk_agent import Action  # noqa: E402
+except Exception:      # fuera del kit del curso (p. ej. un verificador): se devuelve un diccionario
+    Action = None
 
 POLICY_TICKS = 2     # el juego pide una acción cada 2 ticks (30 veces por segundo)
 
@@ -58,7 +61,7 @@ class Agent:
         self.cooldown = 0
         self.slow.clear()
 
-    def act(self, rgb) -> Action:
+    def act(self, rgb):
         frame = torch.from_numpy(np.ascontiguousarray(rgb)).to(self.device).permute(2, 0, 1)
         frame = PM.downscale2(frame)                                         # (3, 180, 320) en 0..1
         self.history.append(frame)
@@ -93,10 +96,11 @@ class Agent:
             self.cooldown = 90
         self.calls += 1
         on['fire'] = on['fire'] and (self.calls // 2) % 2 == 0      # el juego dispara al pulsar, no al mantener
-        return Action(steer=float(np.clip(steer.item(), -1.0, 1.0)),
+        action = dict(steer=float(np.clip(steer.item(), -1.0, 1.0)),
                       acceleration=1.0 if on['acceleration'] else 0.0,
-                      brake=on['brake'], nitro=on['nitro'], drift=on['drift'],
-                      fire=on['fire'], rescue=on['rescue'])
+                      brake=bool(on['brake']), nitro=bool(on['nitro']), drift=bool(on['drift']),
+                      fire=bool(on['fire']), rescue=bool(on['rescue']))
+        return Action(**action) if Action is not None else action
 
     def close(self):
         if self.trace_path and self.trace:

@@ -23,8 +23,8 @@ def _init():
 
 
 def _eval(job):
-    params, tracks, seeds = job
-    rows = expert_run.evaluate(_STATE['pystk2'], tracks, seeds, params, names=None, refs='refs')
+    params, tracks, seeds, difficulty = job
+    rows = expert_run.evaluate(_STATE['pystk2'], tracks, seeds, params, names=None, refs='refs', difficulty=difficulty)
     return expert_run.score(rows), sum(bool(r['metrics'].get('termino')) for r in rows), len(rows)
 
 
@@ -36,17 +36,18 @@ def main(argv=None):
     p.add_argument('--sigma', type=float, default=0.18)
     p.add_argument('--seeds', nargs='+', type=int, default=[1])
     p.add_argument('--start', help='JSON de parámetros desde el que partir')
+    p.add_argument('--difficulty', type=int, default=2)
     p.add_argument('--out', required=True)
     args = p.parse_args(argv)
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
-    tracks = [x.stem for x in sorted(Path('refs').glob('*.json'))]
+    tracks = [x.stem for x in sorted(Path('refs').glob('*.json')) if x.stem != 'mines']
     best = dict(expert.DEFAULT)
     if args.start:
         best.update(json.loads(Path(args.start).read_text()))
     rng = np.random.default_rng(0)
     with mp.get_context('spawn').Pool(args.workers, initializer=_init) as pool:
-        best_score, fin, n = pool.map(_eval, [(best, tracks, args.seeds)])[0]
+        best_score, fin, n = pool.map(_eval, [(best, tracks, args.seeds, args.difficulty)])[0]
         print(f'inicio: puntuación {best_score:.4f}, termina {fin}/{n}', flush=True)
         sigma = args.sigma
         for gen in range(args.generations):
@@ -54,7 +55,7 @@ def main(argv=None):
             for _ in range(args.population):
                 c = {k: float(v * np.exp(sigma * rng.standard_normal())) for k, v in best.items()}
                 cands.append(c)
-            results = pool.map(_eval, [(c, tracks, args.seeds) for c in cands])
+            results = pool.map(_eval, [(c, tracks, args.seeds, args.difficulty) for c in cands])
             i = int(np.argmin([r[0] for r in results]))
             improved = results[i][0] < best_score
             if improved:

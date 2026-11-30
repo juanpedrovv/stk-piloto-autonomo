@@ -19,3 +19,4 @@ agents/*/_eval_*.json
 # Pesos: solo se versiona el piloto elegido (agents/piloto/weights/model.pt)
 agents/*/weights/*
 !agents/piloto/weights/model.pt
+entrega/

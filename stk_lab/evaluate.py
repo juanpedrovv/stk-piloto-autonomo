@@ -26,7 +26,8 @@ def load_reference(ref_dir, track):
     return json.loads(path.read_text())['segment_times']
 
 
-def run_one(engine, worker, settings, slot, names, reference, video_path=None, action_timeout=10.0):
+def run_one(engine, worker, settings, slot, names, reference, video_path=None, action_timeout=10.0,
+            render_all=False):
     from stk_agent.config import Participant
     from stk_agent.env import kart_state
     from stk_agent.types import Action
@@ -57,7 +58,8 @@ def run_one(engine, worker, settings, slot, names, reference, video_path=None, a
                 current = worker.receive(time.perf_counter() + action_timeout).as_dict()
             rec.add(snap['state'], current)
             # Solo se dibuja la imagen en los instantes en que el piloto la va a mirar (o si se graba vídeo).
-            need_image = writer is not None or (snap['frame_id'] + 1) % settings.action_repeat == 0
+            need_image = (render_all or writer is not None
+                          or (snap['frame_id'] + 1) % settings.action_repeat == 0)
             snap = engine.step({name: current}, render=need_image)
     finally:
         if writer:
@@ -82,6 +84,8 @@ def main(argv=None):
     p.add_argument('--out', required=True)
     p.add_argument('--video', action='store_true', help='guardar vídeo de cada carrera')
     p.add_argument('--reverse', action='store_true', help='correr las pistas en sentido inverso')
+    p.add_argument('--render-all', action='store_true',
+                   help='leer la imagen en todos los ticks, igual que la herramienta oficial (stk_agent play)')
     p.add_argument('--checkpoint', help='usar estos pesos en vez de los que indica el agent.json')
     p.add_argument('--set', action='append', default=[], metavar='CLAVE=VALOR', help='cambiar una opción del piloto (p. ej. style=0)')
     p.add_argument('--agent-python', help='intérprete para el proceso del piloto (p. ej. el de Kaggle con torch)')
@@ -117,7 +121,6 @@ def main(argv=None):
         if args.agent_python:
             manifest['python'] = args.agent_python
             # Ese intérprete debe poder importar stk_agent (solo usa numpy): se le pasa la ruta del código.
-            import os
             import stk_agent
             src = str(Path(stk_agent.__file__).resolve().parent.parent)
             os.environ['PYTHONPATH'] = os.pathsep.join(x for x in (src, os.environ.get('PYTHONPATH')) if x)
@@ -136,7 +139,7 @@ def main(argv=None):
                 tag = f"{track}{'_rev' if args.reverse else ''}_s{seed}"
                 started = time.perf_counter()
                 tel, res = run_one(engine, worker, settings, slot, names, reference,
-                                   out / f'{tag}.mp4' if args.video else None)
+                                   out / f'{tag}.mp4' if args.video else None, render_all=args.render_all)
                 telemetry.save(out / 'telemetry' / f'{tag}.npz', tel)
                 (out / f'{tag}.events.json').write_text(json.dumps(res, indent=1), encoding='utf-8')
                 rows.append({'track': track, 'seed': seed, 'slot': slot, 'metrics': res['metrics']})

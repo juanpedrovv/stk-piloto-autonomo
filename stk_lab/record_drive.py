@@ -107,7 +107,8 @@ def record_race(job, out_dir):
         geo = trackgeo.TrackGeo(start['track'])
         roster = {r['slot']: r['kart'] for r in start['roster']}
         student = Student(job['checkpoint'], slots) if job.get('checkpoint') else None
-        render_every = POLICY_TICKS if student else every
+        # La herramienta oficial lee la imagen en TODOS los ticks y eso cambia un poco lo que se ve (HUD, cámara).
+        render_every = 1 if job.get('render_all') else POLICY_TICKS if student else every
         experts = {s: expert.Expert(geo, params, settings.reverse, hz) for s in slots}
         recs = {s: telemetry.Recorder(s, hz) for s in slots}
         frames, ticks, aux, applied, driver = ({s: [] for s in slots} for _ in range(5))
@@ -216,7 +217,9 @@ def main(argv=None):
     p.add_argument('--perturb', action='store_true')
     p.add_argument('--reverse', action='store_true')
     p.add_argument('--laps', type=int, default=1)
+    p.add_argument('--difficulty', type=int, default=2, help='0 fácil, 1 media, 2 difícil (la de siempre)')
     p.add_argument('--cams', type=int, default=4)
+    p.add_argument('--render-all', action='store_true', help='leer la imagen en todos los ticks, como la herramienta oficial')
     p.add_argument('--workers', type=int, default=1)
     p.add_argument('--max-seconds', type=float, default=240)
     p.add_argument('--timeout', type=float, default=1800)
@@ -236,7 +239,7 @@ def main(argv=None):
     if tracks == ['all']:
         tracks = [x.stem for x in sorted(Path('refs').glob('*.json')) if x.stem != 'mines']
     params = json.loads(Path(args.params).read_text()) if args.params else None
-    jobs = [dict(track=t, seed=s, reverse=args.reverse, laps=args.laps, cams=args.cams, perturb=args.perturb,
+    jobs = [dict(track=t, seed=s, reverse=args.reverse, laps=args.laps, difficulty=args.difficulty, render_all=args.render_all, cams=args.cams, perturb=args.perturb,
                  max_seconds=args.max_seconds, params=params, tag=args.tag,
                  checkpoint=str(Path(args.checkpoint).resolve()) if args.checkpoint else None)
             for t in tracks for s in args.seeds]
@@ -267,7 +270,7 @@ def main(argv=None):
              'jpeg_GB': round(sum(f['bytes'] for f in files) / 2**30, 3),
              'wall_minutes': round((time.perf_counter() - started) / 60, 1), 'files': files}
     mode = 'student' if args.checkpoint else 'expert'
-    (out / f'index_d2_{mode}{args.tag}.json').write_text(json.dumps(index, indent=1), encoding='utf-8')
+    (out / f'index_d{args.difficulty}_{mode}{args.tag}.json').write_text(json.dumps(index, indent=1), encoding='utf-8')
     print(f"LISTO: {index['races_ok']} carreras, {index['frames']} imágenes, {index['jpeg_GB']} GB, "
           f"{index['wall_minutes']} min, fallidas {index['races_failed']}", flush=True)
     return 0
