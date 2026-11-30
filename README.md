@@ -1,10 +1,27 @@
 # Piloto autónomo para SuperTuxKart
 
+## 📦 Entrega del grupo **Comando Especiales**
+
+**Descargar el zip de entrega:**
+**[comando_especiales.zip](https://github.com/juanpedrovv/stk-piloto-autonomo/releases/download/entrega-2026-11-30/comando_especiales.zip)** (20 MB)
+
+| Qué | Dónde |
+|---|---|
+| Zip de entrega (`comando_especiales/` con `agent.json`, `agent.py`, `pilot_model.py`, `requirements.txt`, `weights/model.pt`) | [Descarga directa](https://github.com/juanpedrovv/stk-piloto-autonomo/releases/download/entrega-2026-11-30/comando_especiales.zip) |
+| Los mismos archivos, sin comprimir | [`agents/piloto/`](agents/piloto/) |
+| Pesos del modelo | [`agents/piloto/weights/model.pt`](agents/piloto/weights/model.pt) |
+| Código de entrenamiento y evaluación | [`stk_lab/`](stk_lab/) |
+
+Verificado con `verificacion.py`: entrega ejecutable, pico de 206 MiB de 5120 MiB de VRAM, 240 acciones válidas
+(medido con el mismo código y los pesos del piloto con refuerzo; el zip final lleva los pesos de la ronda 4, misma red).
+
+---
+
 Proyecto del curso de Deep Learning: un agente que conduce un kart en SuperTuxKart **viendo solo la
 imagen del juego** y compite contra los agentes de los otros grupos (lunes 30 de noviembre, 17:00).
 
 > **¿Quieres probar o entrenar tu propia versión?** Lee [`docs/GUIA_ENTRENAR.md`](docs/GUIA_ENTRENAR.md).
-> Los pilotos entrenados están en el release `modelos-2026-11-27`.
+> Los pilotos de etapas anteriores están en el release `modelos-2026-11-27`.
 
 ## El reto
 
@@ -46,7 +63,7 @@ imagen del juego** y compite contra los agentes de los otros grupos (lunes 30 de
 | Instructor + DAgger (noche del 25) | 4,9 | 30 % | 45 % | 95 % |
 | Afinado sin esquivar karts | 4,1 | 25 % | 40 % | 100 % |
 | **Entregado: DAgger ronda 4 (`agents/piloto/weights/model.pt`)** | **4,0** (4,62 en 120 carreras) | 38 % | 50 % | **100 %** |
-| Ronda 4 + refuerzo PPO 5,5 h (`weights/rl_final.pt`, en el release `modelos-2026-11-27` no; ver nota) | 4,60 vs 4,62 de la ronda 4 en las mismas 120 carreras: empate | 25 % | 41 % | 99 % |
+| Ronda 4 + refuerzo PPO 5,5 h | 4,60 (empate con la ronda 4 en las mismas 120 carreras) | 25 % | 41 % | 99 % |
 | Instructor (techo; usa el mapa interno) | ~3,1 | ~50 % | ~65 % | 95 % |
 
 ### Día de la competencia (30-nov)
