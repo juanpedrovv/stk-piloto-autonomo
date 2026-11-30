@@ -45,7 +45,8 @@ imagen del juego** y compite contra los agentes de los otros grupos (lunes 30 de
 | Copiando a los bots | 8 | 0 % | 0 % | 33 % |
 | Instructor + DAgger (noche del 25) | 4,9 | 30 % | 45 % | 95 % |
 | Afinado sin esquivar karts | 4,1 | 25 % | 40 % | 100 % |
-| **Actual: DAgger ronda 4 (`agents/piloto/weights/model.pt`)** | **4,0** | **38 %** | **50 %** | **100 %** |
+| DAgger ronda 4 | 4,0 | 38 % | 50 % | 100 % |
+| **Actual: ronda 4 + refuerzo PPO 5,5 h (`agents/piloto/weights/model.pt`)** | **4,35 vs 4,92 de la ronda 4 en las mismas 40 carreras** | 22 % | 40 % | **100 %** |
 | Instructor (techo; usa el mapa interno) | ~3,1 | ~50 % | ~65 % | 95 % |
 
 ## El modelo (`agents/piloto/pilot_model.py`)
