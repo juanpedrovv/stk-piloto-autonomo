@@ -20,3 +20,4 @@ agents/*/_eval_*.json
 agents/*/weights/*
 !agents/piloto/weights/model.pt
 entrega/
+entrega_r4/

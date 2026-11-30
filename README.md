@@ -45,9 +45,21 @@ imagen del juego** y compite contra los agentes de los otros grupos (lunes 30 de
 | Copiando a los bots | 8 | 0 % | 0 % | 33 % |
 | Instructor + DAgger (noche del 25) | 4,9 | 30 % | 45 % | 95 % |
 | Afinado sin esquivar karts | 4,1 | 25 % | 40 % | 100 % |
-| DAgger ronda 4 | 4,0 | 38 % | 50 % | 100 % |
-| **Actual: ronda 4 + refuerzo PPO 5,5 h (`agents/piloto/weights/model.pt`)** | **4,35 vs 4,92 de la ronda 4 en las mismas 40 carreras** | 22 % | 40 % | **100 %** |
+| **Entregado: DAgger ronda 4 (`agents/piloto/weights/model.pt`)** | **4,0** (4,62 en 120 carreras) | 38 % | 50 % | **100 %** |
+| Ronda 4 + refuerzo PPO 5,5 h (`weights/rl_final.pt`, en el release `modelos-2026-11-27` no; ver nota) | 4,60 vs 4,62 de la ronda 4 en las mismas 120 carreras: empate | 25 % | 41 % | 99 % |
 | Instructor (techo; usa el mapa interno) | ~3,1 | ~50 % | ~65 % | 95 % |
+
+### Día de la competencia (30-nov)
+
+- Formato: 6 rutas; Fácil (hacienda, scotland), Media (candela_city) y Alta (black_forest, stk_enterprise, final).
+- En Fácil los pilotos ganan 90–95 % de las carreras. En Media rinden peor que en Alta (puesto 6,3 frente a 4,6):
+  el kart propio tiene la velocidad limitada y el instructor consigue menos de la mitad de los impulsos.
+- La herramienta oficial lee la imagen en todos los ticks y eso cambia un poco lo que ve el piloto (HUD, cámara):
+  `--render-all` en `stk_lab.evaluate` y `stk_lab.record_drive` lo reproduce.
+- Dos entrenamientos DAgger en Media y un afinado en el mapa revelado no superaron al piloto del día anterior.
+- Se entrega la ronda 4: con los mapas conocidos fue la más regular en candela_city (Media) y en black_forest (Alta,
+  le gana a 2+ bots en 5 de 6 carreras frente a 3 de 6 del piloto con refuerzo). En stk_enterprise ambos quedan últimos.
+- Zip de entrega: `python -m stk_lab.make_entrega <nombre_grupo>`; pasa `verificacion.py` (206 MiB de 5120).
 
 ## El modelo (`agents/piloto/pilot_model.py`)
 
