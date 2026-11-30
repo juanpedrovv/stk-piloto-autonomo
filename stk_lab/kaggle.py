@@ -76,7 +76,14 @@ if NEED_SIM:
     env['__EGL_VENDOR_LIBRARY_FILENAMES'] = '/tmp/10_nvidia.json'
     if NEED_TORCH:   # para que nuestro piloto pueda conducir dentro del mismo proceso que el simulador
         sh(f'{PY} -m pip install -q torch torchvision')
-    sh(f'{PY} -m stk_lab.simcheck')
+    # La primera vez el motor descarga los gráficos del juego desde GitHub: si la red falla, reintenta.
+    for attempt in range(4):
+        if sh(f'{PY} -m stk_lab.simcheck', check=False) == 0:
+            break
+        print(f'simcheck falló (intento {attempt + 1}); reintento en 30 s', flush=True)
+        time.sleep(30)
+    else:
+        raise SystemExit('El simulador no arrancó tras 4 intentos')
 print(f'Preparación: {time.time() - t0:.0f} s', flush=True)
 for cmd in COMMANDS:
     optional = cmd.startswith('?')   # '?' delante: si falla, se sigue con lo demás
